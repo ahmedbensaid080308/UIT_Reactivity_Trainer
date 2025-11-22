@@ -1,0 +1,32 @@
+Questo è un file .gitignore standard per i progetti Unity.
+Dice a Git di ignorare i file e le cartelle temporanee e specifiche della macchina locale.
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+
+File specifici di alcuni editor di testo
+.vscode/
+.idea/
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.unityproj
+*.sln
+*.csproj
+*.unity.sln
+*.unity.csproj
+
+File di sistema operativo
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
