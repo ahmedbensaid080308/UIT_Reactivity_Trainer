@@ -27,14 +27,13 @@ while cap.isOpened():
     pose_results = pose.process(image_rgb)
     hand_results = hands.process(image_rgb)
 
-    # --- NUOVA LOGICA IBRIDA ---
     
     # Dati finali da inviare, che popoleremo in modo intelligente
     final_pose_data = ""
     final_hand_left_data = ""
     final_hand_right_data = ""
 
-    # 1. Estrai i dati del corpo (la nostra base stabile)
+    # Estrai i dati del corpo
     if pose_results.pose_landmarks:
         final_pose_data += "POSE|"
         for landmark in pose_results.pose_landmarks.landmark:
@@ -43,17 +42,15 @@ while cap.isOpened():
         mp_drawing.draw_landmarks(image, pose_results.pose_landmarks, mp_pose.POSE_CONNECTIONS)
         
         # PRE-POPOLIAMO I DATI DELLE MANI CON I DATI MENO PRECISI DEL MODELLO POSE
-        # Questo è il nostro fallback!
         
-        # Polso Sinistro (reale) = Destro (specchiato)
         wrist_right = pose_results.pose_landmarks.landmark[mp_pose.PoseLandmark.RIGHT_WRIST]
         final_hand_right_data = f"HAND_RIGHT|{wrist_right.x};{wrist_right.y};{wrist_right.z}|"
 
-        # Polso Destro (reale) = Sinistro (specchiato)
+       
         wrist_left = pose_results.pose_landmarks.landmark[mp_pose.PoseLandmark.LEFT_WRIST]
         final_hand_left_data = f"HAND_LEFT|{wrist_left.x};{wrist_left.y};{wrist_left.z}|"
 
-    # 2. Ora, se il modello HANDS trova qualcosa di MEGLIO, lo SOVRASCRIVIAMO
+    # Se il modello HANDS trova qualcosa di MEGLIO, lo SOVRASCRIVIAMO
     if hand_results.multi_hand_landmarks:
         for i, hand_landmarks in enumerate(hand_results.multi_hand_landmarks):
             handedness = hand_results.multi_handedness[i].classification[0].label
@@ -70,8 +67,6 @@ while cap.isOpened():
                 final_hand_left_data = "HAND_LEFT|" + detailed_hand_data
 
             mp_drawing.draw_landmarks(image, hand_landmarks, mp_hands.HAND_CONNECTIONS)
-
-    # --- Fine Logica Ibrida ---
 
     # Unisci tutti i dati e invia
     data_to_send = final_pose_data + final_hand_left_data + final_hand_right_data
